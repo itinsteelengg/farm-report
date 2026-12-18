@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>फार्म दैनिक रिपोर्ट</title>
+  <meta name="theme-color" content="#2E7D32">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="फार्म रिपोर्ट">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="mobile-web-app-capable" content="yes">
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #fff;
+      font-family: system-ui, "Noto Sans Devanagari", sans-serif; }
+    iframe { border: 0; width: 100%; height: 100vh; height: 100dvh; display: block; }
+    .screen { position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 14px; background: #fff;
+      color: #333; text-align: center; padding: 24px; box-sizing: border-box; }
+    .screen img { width: 84px; height: 84px; border-radius: 20px; }
+    #offline, #slow { display: none; }
+    .spin { width: 32px; height: 32px; border: 4px solid #C8E6C9; border-top-color: #2E7D32;
+      border-radius: 50%; animation: s 0.8s linear infinite; }
+    @keyframes s { to { transform: rotate(360deg); } }
+    button { padding: 12px 24px; border: 0; border-radius: 8px; background: #2E7D32;
+      color: #fff; font-size: 16px; font-family: inherit; }
+    .muted { color: #777; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div id="loader" class="screen">
+    <img src="icons/icon-192.png" alt="">
+    <strong>फार्म दैनिक रिपोर्ट</strong>
+    <div class="spin"></div>
+    <div class="muted">लोड होत आहे…</div>
+    <div id="slow" class="muted">नेटवर्क हळू आहे, थोडा वेळ थांबा…</div>
+  </div>
+
+  <div id="offline" class="screen">
+    <img src="icons/icon-192.png" alt="">
+    <strong>इंटरनेट कनेक्शन नाही</strong>
+    <div class="muted">रिपोर्ट भरण्यासाठी इंटरनेट चालू करा.</div>
+    <button onclick="location.reload()">पुन्हा प्रयत्न करा</button>
+  </div>
+
+  <iframe id="app" title="फार्म दैनिक रिपोर्ट"
+          allow="camera; microphone; geolocation; clipboard-read; clipboard-write"></iframe>
+
+  <script>
+    // 👉 Paste your Apps Script web app link here (Deploy → Manage deployments → Web app URL, ends in /exec)
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz_jHVOWeNzZCblPMnZAxqaGyaNpJ_FSx0hkVbqHTpaAMzEc8XHpTD6XAp9UvD8uYaw/exec";
+
+    const frame = document.getElementById('app');
+    const loader = document.getElementById('loader');
+    const offline = document.getElementById('offline');
+
+    function start() {
+      if (!navigator.onLine) { offline.style.display = 'flex'; loader.style.display = 'none'; return; }
+      const slow = setTimeout(() => document.getElementById('slow').style.display = 'block', 8000);
+      frame.onload = () => { clearTimeout(slow); loader.style.display = 'none'; };
+      frame.src = SCRIPT_URL;
+    }
+    start();
+
+    window.addEventListener('offline', () => offline.style.display = 'flex');
+    window.addEventListener('online', () => { if (offline.style.display === 'flex') location.reload(); });
+
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>
